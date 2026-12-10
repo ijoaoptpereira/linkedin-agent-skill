@@ -165,7 +165,32 @@ skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
+agents/conselheiro-buffett.md    the Buffett-style investment advisor agent
+templates/perfil-investidor.md   investor profile read by conselheiro-buffett
 ```
+
+## Bónus: conselheiro de investimentos (`conselheiro-buffett`)
+
+Um agente com a filosofia de Warren Buffett, especialista em investimentos,
+economia, geopolítica e gestão. Conhece-te primeiro (perfil, dívidas, fundo de
+emergência, horizonte), vai buscar dados de mercado atuais antes de
+recomendar e depois propõe carteira com ETFs, obrigações e ações, com
+valor intrínseco, margem de segurança e o que o faria mudar de ideias.
+
+```bash
+cp agents/conselheiro-buffett.md ~/.claude/agents/
+mkdir -p ~/.claude/investimentos
+cp templates/perfil-investidor.md ~/.claude/investimentos/perfil.md   # opcional, preenche
+
+claude --agent conselheiro-buffett      # conversa direta com o agente
+```
+
+Ou, numa sessão normal: "pede ao conselheiro-buffett onde investir 10 000 €".
+Instalado como plugin, aparece como `linkedin-agent:conselheiro-buffett`.
+
+Guarda o perfil, a carteira e um diário de decisões em
+`~/.claude/investimentos/`. É educação financeira e opinião, não
+aconselhamento financeiro regulado.
 
 ## Credit
 
