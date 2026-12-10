@@ -167,6 +167,7 @@ skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
 agents/conselheiro-buffett.md    the Buffett-style investment advisor agent
 templates/perfil-investidor.md   investor profile read by conselheiro-buffett
+api/app.py                       HTTP API that serves conselheiro-buffett via the Claude API
 ```
 
 ## Bónus: conselheiro de investimentos (`conselheiro-buffett`)
@@ -191,6 +192,38 @@ Instalado como plugin, aparece como `linkedin-agent:conselheiro-buffett`.
 Guarda o perfil, a carteira e um diário de decisões em
 `~/.claude/investimentos/`. É educação financeira e opinião, não
 aconselhamento financeiro regulado.
+
+### Via API HTTP
+
+`api/app.py` põe o mesmo agente atrás de uma API (FastAPI + API da Claude, com pesquisa na web).
+
+```bash
+pip install -r api/requirements.txt
+ant auth login            # ou exportar ANTHROPIC_API_KEY
+uvicorn api.app:app --port 8000
+```
+
+```bash
+# pergunta isolada
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"message": "Tenho 30 anos, 2 500 € e 200 €/mês. Onde invisto?"}'
+
+# conversa com memória
+ID=$(curl -s -X POST localhost:8000/conversations | jq -r .conversation_id)
+curl -s localhost:8000/conversations/$ID/messages -H 'Content-Type: application/json' \
+  -d '{"message": "Vivo em Portugal e não pago IRS. Vale a pena um PPR?"}'
+```
+
+| Endpoint | Para quê |
+|---|---|
+| `POST /ask` | Pergunta isolada |
+| `POST /conversations` | Cria uma conversa |
+| `POST /conversations/{id}/messages` | Envia uma mensagem e recebe `answer`, `sources`, `usage` |
+| `GET /conversations/{id}` | Histórico da conversa |
+| `DELETE /conversations/{id}` | Apaga a conversa |
+| `GET /health` | Estado do serviço |
+
+Variáveis opcionais: `CONSELHEIRO_API_TOKEN` (exige `Authorization: Bearer <token>`; recomendado se a API ficar acessível a outros, porque cada pergunta é cobrada na conta Anthropic), `CONSELHEIRO_MODEL` (por defeito `claude-opus-5-5`), `CONSELHEIRO_EFFORT` (por defeito `high`). As conversas ficam em memória e perdem-se quando o servidor reinicia. Documentação interativa em `http://localhost:8000/docs`.
 
 ## Credit
 
